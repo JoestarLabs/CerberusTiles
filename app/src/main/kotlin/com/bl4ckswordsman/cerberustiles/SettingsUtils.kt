@@ -15,7 +15,9 @@ import android.widget.Toast
 import androidx.core.content.edit
 import androidx.core.net.toUri
 import com.bl4ckswordsman.cerberustiles.models.NetworkSpeedLimit
+import com.bl4ckswordsman.cerberustiles.quicksettingstiles.NetworkRateLimitTileService
 import com.bl4ckswordsman.cerberustiles.smartpixels.SmartPixelsAccessibilityService
+import com.bl4ckswordsman.cerberustiles.util.NetworkSpeedLimitNotificationManager
 import com.bl4ckswordsman.cerberustiles.util.NetworkSpeedLimitRepository
 import kotlin.math.pow
 
@@ -332,6 +334,27 @@ object SettingsUtils {
      */
     object NetworkSpeed {
         const val INGRESS_RATE_LIMIT_BYTES_PER_SECOND = "ingress_rate_limit_bytes_per_second"
+        private const val KEY_NOTIFICATION_PERMISSION_PROMPTED =
+            "network_speed_notification_permission_prompted"
+
+        /**
+         * Returns true if the user has already been prompted for notification permission
+         * after enabling a download speed limit.
+         */
+        fun hasPromptedNotificationPermission(context: Context): Boolean {
+            val prefs =
+                context.getSharedPreferences(Constants.SETTINGS_PREFS_NAME, Context.MODE_PRIVATE)
+            return prefs.getBoolean(KEY_NOTIFICATION_PERMISSION_PROMPTED, false)
+        }
+
+        /**
+         * Records that the user has been prompted for notification permission.
+         */
+        fun markNotificationPermissionPrompted(context: Context) {
+            val prefs =
+                context.getSharedPreferences(Constants.SETTINGS_PREFS_NAME, Context.MODE_PRIVATE)
+            prefs.edit { putBoolean(KEY_NOTIFICATION_PERMISSION_PROMPTED, true) }
+        }
 
         /**
          * Checks whether the network speed limitation feature is supported on this device.
@@ -391,6 +414,8 @@ object SettingsUtils {
                     limit.bytesPerSecond
                 )
                 if (success) {
+                    NetworkSpeedLimitNotificationManager.syncNotification(context, limit)
+                    NetworkRateLimitTileService.requestTileUpdate(context)
                     val message = if (limit.isUnlimited) {
                         "Network speed limit disabled"
                     } else {
@@ -464,6 +489,24 @@ object SettingsUtils {
     fun openDndPermissionSettings(context: Context) {
         val intent = Intent(Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS).apply {
             flags = Intent.FLAG_ACTIVITY_NEW_TASK
+        }
+        startSettingsActivity(context, intent)
+    }
+
+    /**
+     * Opens the app's notification settings screen.
+     */
+    fun openNotificationSettings(context: Context) {
+        val intent = if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) {
+            Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).apply {
+                putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
+                flags = Intent.FLAG_ACTIVITY_NEW_TASK
+            }
+        } else {
+            Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
+                data = "package:${context.packageName}".toUri()
+                flags = Intent.FLAG_ACTIVITY_NEW_TASK
+            }
         }
         startSettingsActivity(context, intent)
     }

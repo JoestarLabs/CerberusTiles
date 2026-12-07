@@ -8,6 +8,7 @@ import androidx.lifecycle.ViewModel
 import com.bl4ckswordsman.cerberustiles.SettingsUtils.canWriteSettings
 import com.bl4ckswordsman.cerberustiles.models.NetworkSpeedLimit
 import com.bl4ckswordsman.cerberustiles.models.RingerMode
+import com.bl4ckswordsman.cerberustiles.util.NetworkSpeedLimitNotificationManager
 import com.bl4ckswordsman.cerberustiles.util.Ringer
 
 /**
@@ -118,8 +119,9 @@ class MainViewModel : ViewModel() {
         val supported = SettingsUtils.NetworkSpeed.isSupported()
         isNetworkSpeedLimitSupported.value = supported
         if (supported) {
-            currentNetworkSpeedLimit.value =
-                SettingsUtils.NetworkSpeed.getCurrentSpeedLimit(context)
+            val current = SettingsUtils.NetworkSpeed.getCurrentSpeedLimit(context)
+            currentNetworkSpeedLimit.value = current
+            NetworkSpeedLimitNotificationManager.syncNotification(context, current)
         }
     }
 

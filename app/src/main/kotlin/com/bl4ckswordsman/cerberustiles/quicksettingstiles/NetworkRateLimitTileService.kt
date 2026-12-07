@@ -1,11 +1,14 @@
 package com.bl4ckswordsman.cerberustiles.quicksettingstiles
 
+import android.content.ComponentName
+import android.content.Context
 import android.graphics.drawable.Icon
 import android.service.quicksettings.Tile
 import android.service.quicksettings.TileService
 import android.widget.Toast
 import com.bl4ckswordsman.cerberustiles.R
 import com.bl4ckswordsman.cerberustiles.SettingsUtils
+import com.bl4ckswordsman.cerberustiles.util.NetworkSpeedLimitNotificationManager
 
 /**
  * A [TileService] that displays the current network download rate limit and cycles through
@@ -28,6 +31,7 @@ class NetworkRateLimitTileService : TileService() {
         }
 
         val current = SettingsUtils.NetworkSpeed.getCurrentSpeedLimit(this)
+        NetworkSpeedLimitNotificationManager.syncNotification(this, current)
         tile.state = if (current.isUnlimited) Tile.STATE_INACTIVE else Tile.STATE_ACTIVE
         tile.label = "Speed Limit"
         if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.Q) {
@@ -66,6 +70,22 @@ class NetworkRateLimitTileService : TileService() {
                 tile.subtitle = next.label
             }
             tile.updateTile()
+        }
+    }
+
+    companion object {
+        /**
+         * Requests the system to refresh the Speed Limit Quick Settings tile state.
+         */
+        fun requestTileUpdate(context: Context) {
+            try {
+                requestListeningState(
+                    context.applicationContext,
+                    ComponentName(context, NetworkRateLimitTileService::class.java)
+                )
+            } catch (_: Exception) {
+                // Ignore if tile service is unavailable in this environment
+            }
         }
     }
 }
