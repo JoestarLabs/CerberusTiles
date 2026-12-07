@@ -10,7 +10,7 @@ class PermissionsDataTest {
 
     @Test
     fun `permissions and faqs are populated`() {
-        assertEquals(4, PermissionsData.permissions.size)
+        assertEquals(5, PermissionsData.permissions.size)
         assertEquals(4, PermissionsData.faqs.size)
     }
 
