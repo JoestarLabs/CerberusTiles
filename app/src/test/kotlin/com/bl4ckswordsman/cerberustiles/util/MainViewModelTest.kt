@@ -14,9 +14,11 @@ import com.bl4ckswordsman.cerberustiles.models.RingerMode
 import io.mockk.MockKAnnotations
 import io.mockk.every
 import io.mockk.impl.annotations.MockK
+import io.mockk.just
 import io.mockk.mockk
 import io.mockk.mockkObject
 import io.mockk.mockkStatic
+import io.mockk.runs
 import io.mockk.unmockkAll
 import io.mockk.unmockkObject
 import io.mockk.verify
@@ -53,6 +55,8 @@ class MainViewModelTest {
         mockkObject(SettingsUtils.Vibration)
         mockkObject(SettingsUtils.SmartPixels)
         mockkObject(SettingsUtils.NetworkSpeed)
+        mockkObject(NetworkSpeedLimitNotificationManager)
+        every { NetworkSpeedLimitNotificationManager.syncNotification(any(), any()) } just runs
         mockkObject(Ringer)
         viewModel = MainViewModel()
     }
@@ -317,6 +321,7 @@ class MainViewModelTest {
 
         assertTrue(viewModel.isNetworkSpeedLimitSupported.value)
         assertEquals(testLimit, viewModel.currentNetworkSpeedLimit.value)
+        verify { NetworkSpeedLimitNotificationManager.syncNotification(context, testLimit) }
     }
 
     @Test

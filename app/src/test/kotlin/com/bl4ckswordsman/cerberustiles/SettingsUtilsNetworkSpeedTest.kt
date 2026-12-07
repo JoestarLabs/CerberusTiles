@@ -6,13 +6,17 @@ import android.content.pm.PackageManager
 import android.provider.Settings
 import android.widget.Toast
 import com.bl4ckswordsman.cerberustiles.models.NetworkSpeedLimit
+import com.bl4ckswordsman.cerberustiles.quicksettingstiles.NetworkRateLimitTileService
+import com.bl4ckswordsman.cerberustiles.util.NetworkSpeedLimitNotificationManager
 import com.bl4ckswordsman.cerberustiles.util.NetworkSpeedLimitRepository
 import io.mockk.MockKAnnotations
 import io.mockk.every
 import io.mockk.impl.annotations.MockK
+import io.mockk.just
 import io.mockk.mockk
 import io.mockk.mockkObject
 import io.mockk.mockkStatic
+import io.mockk.runs
 import io.mockk.unmockkAll
 import io.mockk.verify
 import org.junit.After
@@ -43,6 +47,12 @@ class SettingsUtilsNetworkSpeedTest {
 
         mockkObject(NetworkSpeedLimitRepository)
         every { NetworkSpeedLimitRepository.getAvailableLimits(any()) } returns NetworkSpeedLimit.DEFAULT_PRESETS
+
+        mockkObject(NetworkSpeedLimitNotificationManager)
+        every { NetworkSpeedLimitNotificationManager.syncNotification(any(), any()) } just runs
+
+        mockkObject(NetworkRateLimitTileService.Companion)
+        every { NetworkRateLimitTileService.requestTileUpdate(any()) } just runs
     }
 
     @After
@@ -128,6 +138,8 @@ class SettingsUtilsNetworkSpeedTest {
             )
         }
         verify {
+            NetworkSpeedLimitNotificationManager.syncNotification(context, NetworkSpeedLimit.LIMIT_1M)
+            NetworkRateLimitTileService.requestTileUpdate(context)
             Toast.makeText(context, "Network speed limit: 1 Mbps", Toast.LENGTH_SHORT)
         }
     }
