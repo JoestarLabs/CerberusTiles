@@ -2,6 +2,7 @@ package com.bl4ckswordsman.cerberustiles.util
 
 import android.content.Context
 import android.content.Intent
+import android.widget.Toast
 import com.bl4ckswordsman.cerberustiles.SettingsUtils
 import com.bl4ckswordsman.cerberustiles.models.NetworkSpeedLimit
 import io.mockk.MockKAnnotations
@@ -9,6 +10,8 @@ import io.mockk.every
 import io.mockk.impl.annotations.MockK
 import io.mockk.mockk
 import io.mockk.mockkObject
+import io.mockk.mockkStatic
+import io.mockk.slot
 import io.mockk.unmockkAll
 import io.mockk.verify
 import org.junit.After
@@ -25,6 +28,8 @@ class NetworkSpeedLimitReceiversTest {
         MockKAnnotations.init(this)
         mockkObject(SettingsUtils.NetworkSpeed)
         mockkObject(NetworkSpeedLimitNotificationManager)
+        mockkStatic(Toast::class)
+        every { Toast.makeText(any(), any<CharSequence>(), any()) } returns mockk(relaxed = true)
     }
 
     @After
@@ -40,22 +45,55 @@ class NetworkSpeedLimitReceiversTest {
     fun `ActionReceiver disables speed limit on ACTION_DISABLE_SPEED_LIMIT`() {
         val receiver = NetworkSpeedLimitActionReceiver()
         val intent = mockIntent(NetworkSpeedLimitNotificationManager.ACTION_DISABLE_SPEED_LIMIT)
-        every { SettingsUtils.NetworkSpeed.setSpeedLimit(context, NetworkSpeedLimit.NO_LIMIT) } returns true
+        every {
+            SettingsUtils.NetworkSpeed.setSpeedLimit(context, NetworkSpeedLimit.NO_LIMIT, any())
+        } returns true
 
         receiver.onReceive(context, intent)
 
-        verify { SettingsUtils.NetworkSpeed.setSpeedLimit(context, NetworkSpeedLimit.NO_LIMIT) }
+        verify {
+            SettingsUtils.NetworkSpeed.setSpeedLimit(context, NetworkSpeedLimit.NO_LIMIT, any())
+        }
     }
 
     @Test
     fun `ActionReceiver cycles speed limit on ACTION_CYCLE_SPEED_LIMIT`() {
         val receiver = NetworkSpeedLimitActionReceiver()
         val intent = mockIntent(NetworkSpeedLimitNotificationManager.ACTION_CYCLE_SPEED_LIMIT)
-        every { SettingsUtils.NetworkSpeed.cycleNextSpeedLimit(context) } returns NetworkSpeedLimit.LIMIT_5M
+        every {
+            SettingsUtils.NetworkSpeed.cycleNextSpeedLimit(context, any())
+        } returns NetworkSpeedLimit.LIMIT_5M
 
         receiver.onReceive(context, intent)
 
-        verify { SettingsUtils.NetworkSpeed.cycleNextSpeedLimit(context) }
+        verify { SettingsUtils.NetworkSpeed.cycleNextSpeedLimit(context, any()) }
+    }
+
+    @Test
+    fun `ActionReceiver shows toast when permission is denied`() {
+        val receiver = NetworkSpeedLimitActionReceiver()
+        val intent = mockIntent(NetworkSpeedLimitNotificationManager.ACTION_DISABLE_SPEED_LIMIT)
+        val callbackSlot = slot<() -> Unit>()
+        every {
+            SettingsUtils.NetworkSpeed.setSpeedLimit(
+                context,
+                NetworkSpeedLimit.NO_LIMIT,
+                capture(callbackSlot)
+            )
+        } answers {
+            callbackSlot.captured.invoke()
+            false
+        }
+
+        receiver.onReceive(context, intent)
+
+        verify {
+            Toast.makeText(
+                context,
+                "Permission required: Grant WRITE_SECURE_SETTINGS via ADB",
+                Toast.LENGTH_LONG
+            )
+        }
     }
 
     @Test

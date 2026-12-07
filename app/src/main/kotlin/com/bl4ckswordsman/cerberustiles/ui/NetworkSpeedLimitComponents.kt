@@ -1,7 +1,11 @@
 package com.bl4ckswordsman.cerberustiles.ui
 
 import android.Manifest
+import android.database.ContentObserver
 import android.os.Build
+import android.os.Handler
+import android.os.Looper
+import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.clickable
@@ -27,9 +31,11 @@ import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -59,6 +65,25 @@ fun NetworkSpeedLimitCard(
 ) {
     val context = LocalContext.current
     var showDialog by remember { mutableStateOf(false) }
+    val latestOnLimitSelected by rememberUpdatedState(onLimitSelected)
+
+    DisposableEffect(context) {
+        if (!SettingsUtils.NetworkSpeed.isSupported()) {
+            return@DisposableEffect onDispose {}
+        }
+        val uri = Settings.Global.getUriFor(
+            SettingsUtils.NetworkSpeed.INGRESS_RATE_LIMIT_BYTES_PER_SECOND
+        )
+        val observer = object : ContentObserver(Handler(Looper.getMainLooper())) {
+            override fun onChange(selfChange: Boolean) {
+                latestOnLimitSelected(SettingsUtils.NetworkSpeed.getCurrentSpeedLimit(context))
+            }
+        }
+        context.contentResolver.registerContentObserver(uri, false, observer)
+        onDispose {
+            context.contentResolver.unregisterContentObserver(observer)
+        }
+    }
 
     val notificationPermissionLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.RequestPermission()

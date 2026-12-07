@@ -1,6 +1,7 @@
 package com.bl4ckswordsman.cerberustiles.util
 
 import android.app.Notification
+import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
@@ -72,6 +73,39 @@ class NetworkSpeedLimitNotificationManagerTest {
         every { notificationManagerCompat.areNotificationsEnabled() } returns false
 
         assertFalse(NetworkSpeedLimitNotificationManager.canPostNotifications(context))
+    }
+
+    @Test
+    fun `isChannelImportanceNone returns false when channel has not been created yet`() {
+        every {
+            notificationManager.getNotificationChannel(NetworkSpeedLimitNotificationManager.CHANNEL_ID)
+        } returns null
+
+        assertFalse(NetworkSpeedLimitNotificationManager.isChannelImportanceNone(notificationManager))
+    }
+
+    @Test
+    fun `isChannelImportanceNone returns false when channel importance is low`() {
+        val channel = mockk<NotificationChannel> {
+            every { importance } returns NotificationManager.IMPORTANCE_LOW
+        }
+        every {
+            notificationManager.getNotificationChannel(NetworkSpeedLimitNotificationManager.CHANNEL_ID)
+        } returns channel
+
+        assertFalse(NetworkSpeedLimitNotificationManager.isChannelImportanceNone(notificationManager))
+    }
+
+    @Test
+    fun `isChannelImportanceNone returns true when channel is blocked`() {
+        val channel = mockk<NotificationChannel> {
+            every { importance } returns NotificationManager.IMPORTANCE_NONE
+        }
+        every {
+            notificationManager.getNotificationChannel(NetworkSpeedLimitNotificationManager.CHANNEL_ID)
+        } returns channel
+
+        assertTrue(NetworkSpeedLimitNotificationManager.isChannelImportanceNone(notificationManager))
     }
 
     @Test

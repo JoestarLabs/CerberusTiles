@@ -42,7 +42,20 @@ object NetworkSpeedLimitNotificationManager {
             true
         }
         if (!hasRuntimePermission) return false
-        return NotificationManagerCompat.from(context).areNotificationsEnabled()
+        if (!NotificationManagerCompat.from(context).areNotificationsEnabled()) return false
+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            val notificationManager =
+                context.getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager
+            if (isChannelImportanceNone(notificationManager)) return false
+        }
+        return true
+    }
+
+    @androidx.annotation.RequiresApi(Build.VERSION_CODES.O)
+    internal fun isChannelImportanceNone(notificationManager: NotificationManager?): Boolean {
+        val channel = notificationManager?.getNotificationChannel(CHANNEL_ID) ?: return false
+        return channel.importance == NotificationManager.IMPORTANCE_NONE
     }
 
     /**
