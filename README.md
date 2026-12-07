@@ -61,6 +61,7 @@ Cerberus Tiles operates with **zero internet access**, **zero analytics**, and *
 | **Notification Policy (DND)** | Vibration Ringer Mode | Prevents system crashes when switching ringer mode while Do Not Disturb is active. | Standard system settings screen |
 | **Write Secure Settings** | Limit Charge to 80%, Network Speed Limit | Modifies secure system settings (charge_optimization_mode on Pixel devices, ingress_rate_limit_bytes_per_second for download rate limiting). | Shizuku (on-device) or one-time ADB command |
 | **Accessibility Service** | Smart Pixels | Draws a hardware-accelerated true-black pixel grid over the display without blocking touch interaction. | Accessibility Settings |
+| **Notifications** | Network Speed Limit | Displays a persistent status bar indicator with quick actions while a download speed limit is active. | Standard runtime prompt or app notification settings |
 
 ### Frequently Asked Questions
 

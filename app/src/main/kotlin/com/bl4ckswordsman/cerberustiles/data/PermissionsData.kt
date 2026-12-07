@@ -2,6 +2,7 @@ package com.bl4ckswordsman.cerberustiles.data
 
 import android.content.Context
 import com.bl4ckswordsman.cerberustiles.SettingsUtils
+import com.bl4ckswordsman.cerberustiles.util.NetworkSpeedLimitNotificationManager
 
 /**
  * Represents a single permission required by Cerberus Tiles, its associated features,
@@ -63,6 +64,14 @@ object PermissionsData {
             howToGrant = "Accessibility Settings",
             isGranted = { SettingsUtils.SmartPixels.isAccessibilityServiceEnabled(it) },
             onGrantClick = { SettingsUtils.SmartPixels.openAccessibilitySettings(it) }
+        ),
+        PermissionItem(
+            title = "Notifications",
+            feature = "Network Speed Limit",
+            why = "Displays a persistent status bar indicator with quick actions while a download speed limit is active.",
+            howToGrant = "Standard runtime prompt or app notification settings",
+            isGranted = { NetworkSpeedLimitNotificationManager.canPostNotifications(it) },
+            onGrantClick = { SettingsUtils.openNotificationSettings(it) }
         )
     )
 
