@@ -1,5 +1,9 @@
 package com.bl4ckswordsman.cerberustiles.ui
 
+import android.Manifest
+import android.os.Build
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -38,6 +42,7 @@ import androidx.compose.ui.unit.dp
 import com.bl4ckswordsman.cerberustiles.R
 import com.bl4ckswordsman.cerberustiles.SettingsUtils
 import com.bl4ckswordsman.cerberustiles.models.NetworkSpeedLimit
+import com.bl4ckswordsman.cerberustiles.util.NetworkSpeedLimitNotificationManager
 import com.bl4ckswordsman.cerberustiles.util.NetworkSpeedLimitRepository
 
 /**
@@ -54,6 +59,28 @@ fun NetworkSpeedLimitCard(
 ) {
     val context = LocalContext.current
     var showDialog by remember { mutableStateOf(false) }
+
+    val notificationPermissionLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestPermission()
+    ) { granted ->
+        if (granted) {
+            NetworkSpeedLimitNotificationManager.syncNotification(
+                context,
+                SettingsUtils.NetworkSpeed.getCurrentSpeedLimit(context)
+            )
+        }
+    }
+
+    val maybePromptNotificationPermission: (NetworkSpeedLimit) -> Unit = { limit ->
+        if (!limit.isUnlimited &&
+            Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+            !NetworkSpeedLimitNotificationManager.canPostNotifications(context) &&
+            !SettingsUtils.NetworkSpeed.hasPromptedNotificationPermission(context)
+        ) {
+            SettingsUtils.NetworkSpeed.markNotificationPermissionPrompted(context)
+            notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+        }
+    }
 
     Card(
         modifier = modifier
@@ -125,6 +152,7 @@ fun NetworkSpeedLimitCard(
                         )
                         if (next != null) {
                             onLimitSelected(next)
+                            maybePromptNotificationPermission(next)
                         }
                     }
                 ) {
@@ -146,6 +174,7 @@ fun NetworkSpeedLimitCard(
                 )
                 if (success) {
                     onLimitSelected(selected)
+                    maybePromptNotificationPermission(selected)
                     showDialog = false
                 }
             }
