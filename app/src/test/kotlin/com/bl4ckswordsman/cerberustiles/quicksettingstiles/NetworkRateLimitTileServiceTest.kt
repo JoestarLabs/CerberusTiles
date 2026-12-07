@@ -6,12 +6,15 @@ import android.widget.Toast
 import com.bl4ckswordsman.cerberustiles.R
 import com.bl4ckswordsman.cerberustiles.SettingsUtils
 import com.bl4ckswordsman.cerberustiles.models.NetworkSpeedLimit
+import com.bl4ckswordsman.cerberustiles.util.NetworkSpeedLimitNotificationManager
 import io.mockk.MockKAnnotations
 import io.mockk.every
 import io.mockk.impl.annotations.MockK
+import io.mockk.just
 import io.mockk.mockk
 import io.mockk.mockkObject
 import io.mockk.mockkStatic
+import io.mockk.runs
 import io.mockk.spyk
 import io.mockk.unmockkAll
 import io.mockk.verify
@@ -39,6 +42,8 @@ class NetworkRateLimitTileServiceTest {
         every { Toast.makeText(any(), any<CharSequence>(), any()) } returns mockToast
 
         mockkObject(SettingsUtils.NetworkSpeed)
+        mockkObject(NetworkSpeedLimitNotificationManager)
+        every { NetworkSpeedLimitNotificationManager.syncNotification(any(), any()) } just runs
 
         tileService = spyk(NetworkRateLimitTileService()) {
             every { qsTile } returns mockQsTile
@@ -68,6 +73,7 @@ class NetworkRateLimitTileServiceTest {
 
         tileService.onStartListening()
 
+        verify { NetworkSpeedLimitNotificationManager.syncNotification(tileService, NetworkSpeedLimit.NO_LIMIT) }
         verify { mockQsTile.state = Tile.STATE_INACTIVE }
         verify { mockQsTile.label = "Speed Limit" }
         verify { mockQsTile.updateTile() }
@@ -81,6 +87,7 @@ class NetworkRateLimitTileServiceTest {
 
         tileService.onStartListening()
 
+        verify { NetworkSpeedLimitNotificationManager.syncNotification(tileService, preset) }
         verify { mockQsTile.state = Tile.STATE_ACTIVE }
         verify { mockQsTile.label = "Speed Limit" }
         verify { Icon.createWithResource(tileService, R.drawable.rounded_network_check_24) }
