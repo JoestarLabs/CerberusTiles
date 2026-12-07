@@ -46,9 +46,11 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import com.bl4ckswordsman.cerberustiles.SettingsUtils
 import com.bl4ckswordsman.cerberustiles.data.FaqItem
 import com.bl4ckswordsman.cerberustiles.data.PermissionItem
 import com.bl4ckswordsman.cerberustiles.data.PermissionsData
+import com.bl4ckswordsman.cerberustiles.util.NetworkSpeedLimitNotificationManager
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -101,6 +103,10 @@ fun PermissionsScreen(paddingValues: PaddingValues) {
                 coroutineScope.launch(Dispatchers.IO) {
                     val updated = PermissionsData.permissions.associate {
                         it.title to it.isGranted(context)
+                    }
+                    if (SettingsUtils.NetworkSpeed.isSupported()) {
+                        val currentLimit = SettingsUtils.NetworkSpeed.getCurrentSpeedLimit(context)
+                        NetworkSpeedLimitNotificationManager.syncNotification(context, currentLimit)
                     }
                     withContext(Dispatchers.Main) {
                         permissionStatuses = updated
