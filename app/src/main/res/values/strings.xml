@@ -9,4 +9,10 @@
     <string name="off">Off</string>
     <string name="smart_pixels_accessibility_description">Used strictly to display an OLED battery-saving pixel grid over the screen. CerberusTiles does not read screen content, track keystrokes, or intercept user input.</string>
     <string name="grant_accessibility_permission">Grant Accessibility Permission</string>
+    <string name="network_speed_limit_channel_name">Download Speed Limit</string>
+    <string name="network_speed_limit_channel_description">Shows a persistent status indicator while network download throttling is active</string>
+    <string name="network_speed_limit_notification_title">Download limit active</string>
+    <string name="network_speed_limit_notification_text">Limited to %1$s</string>
+    <string name="network_speed_limit_action_turn_off">Turn off</string>
+    <string name="network_speed_limit_action_cycle">Cycle</string>
 </resources>
