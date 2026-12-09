@@ -24,16 +24,22 @@ class SecureSettingsGrantUserService : ISecureSettingsGrantService.Stub {
     @Suppress("unused")
     constructor(@Suppress("UNUSED_PARAMETER") context: Context)
 
-    override fun grantWriteSecureSettings(packageName: String): Int {
+    override fun grantWriteSecureSettings(packageName: String, userId: Int): Int {
         if (!isValidPackageName(packageName)) {
             Log.w(TAG, "Rejected invalid package name: $packageName")
             return EXIT_INVALID_PACKAGE
+        }
+        if (userId < 0) {
+            Log.w(TAG, "Rejected invalid userId: $userId")
+            return EXIT_INVALID_USER
         }
 
         return try {
             val process = ProcessBuilder(
                 "pm",
                 "grant",
+                "--user",
+                userId.toString(),
                 packageName,
                 "android.permission.WRITE_SECURE_SETTINGS"
             ).redirectErrorStream(true).start()
@@ -87,6 +93,7 @@ class SecureSettingsGrantUserService : ISecureSettingsGrantService.Stub {
         internal const val EXIT_INVALID_PACKAGE = -2
         internal const val EXIT_TIMEOUT = -3
         internal const val EXIT_EXCEPTION = -4
+        internal const val EXIT_INVALID_USER = -5
 
         private val PACKAGE_NAME_REGEX =
             Regex("^[a-zA-Z][a-zA-Z0-9_]*(\\.[a-zA-Z][a-zA-Z0-9_]*)+$")

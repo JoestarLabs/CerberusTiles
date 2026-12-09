@@ -118,10 +118,14 @@ object ShizukuManager {
     const val REQUEST_CODE_SHIZUKU_PERMISSION = 4001
     private const val USER_SERVICE_TAG = "cerberus_secure_settings_grant"
     private const val BIND_TIMEOUT_MS = 10_000L
+    private const val USER_UID_RANGE = 100_000
 
     internal var backend: ShizukuBackend = DefaultShizukuBackend
     internal var secureSettingsChecker: (Context) -> Boolean = {
         SettingsUtils.NetworkSpeed.canWriteSecureSettings(it)
+    }
+    internal var currentUserIdProvider: () -> Int = {
+        android.os.Process.myUid() / USER_UID_RANGE
     }
 
     /**
@@ -299,7 +303,8 @@ object ShizukuManager {
                         "Timed out connecting to Shizuku helper service."
                     )
 
-                val exitCode = service.grantWriteSecureSettings(context.packageName)
+                val userId = currentUserIdProvider()
+                val exitCode = service.grantWriteSecureSettings(context.packageName, userId)
                 if (exitCode == 0 && secureSettingsChecker(context)) {
                     GrantResult.Success
                 } else {
