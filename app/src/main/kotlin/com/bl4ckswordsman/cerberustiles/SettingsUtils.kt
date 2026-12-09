@@ -336,6 +336,7 @@ object SettingsUtils {
         const val INGRESS_RATE_LIMIT_BYTES_PER_SECOND = "ingress_rate_limit_bytes_per_second"
         private const val KEY_NOTIFICATION_PERMISSION_PROMPTED =
             "network_speed_notification_permission_prompted"
+        private val speedLimitLock = Any()
 
         /**
          * Returns true if the user has already been prompted for notification permission
@@ -398,6 +399,18 @@ object SettingsUtils {
         }
 
         /**
+         * Atomically reads the current speed limit and synchronizes the persistent notification,
+         * serialized against concurrent limit writes.
+         */
+        fun syncNotificationFromCurrentLimit(context: Context): NetworkSpeedLimit {
+            return synchronized(speedLimitLock) {
+                val current = getCurrentSpeedLimit(context)
+                NetworkSpeedLimitNotificationManager.syncNotification(context, current)
+                current
+            }
+        }
+
+        /**
          * Sets the network download speed limit.
          *
          * @return True if successfully written, false otherwise.
@@ -408,13 +421,18 @@ object SettingsUtils {
             onPermissionDenied: (() -> Unit)? = null
         ): Boolean {
             return try {
-                val success = Settings.Global.putLong(
-                    context.contentResolver,
-                    INGRESS_RATE_LIMIT_BYTES_PER_SECOND,
-                    limit.bytesPerSecond
-                )
+                val success = synchronized(speedLimitLock) {
+                    val written = Settings.Global.putLong(
+                        context.contentResolver,
+                        INGRESS_RATE_LIMIT_BYTES_PER_SECOND,
+                        limit.bytesPerSecond
+                    )
+                    if (written) {
+                        NetworkSpeedLimitNotificationManager.syncNotification(context, limit)
+                    }
+                    written
+                }
                 if (success) {
-                    NetworkSpeedLimitNotificationManager.syncNotification(context, limit)
                     NetworkRateLimitTileService.requestTileUpdate(context)
                     val message = if (limit.isUnlimited) {
                         "Network speed limit disabled"
@@ -446,20 +464,22 @@ object SettingsUtils {
             context: Context,
             onPermissionDenied: (() -> Unit)? = null
         ): NetworkSpeedLimit? {
-            val available = NetworkSpeedLimitRepository.getAvailableLimits(context)
-            if (available.isEmpty()) return null
+            return synchronized(speedLimitLock) {
+                val available = NetworkSpeedLimitRepository.getAvailableLimits(context)
+                if (available.isEmpty()) return@synchronized null
 
-            val current = getCurrentSpeedLimit(context)
-            val currentIndex = available.indexOfFirst {
-                if (current.isUnlimited) it.isUnlimited else it.bytesPerSecond == current.bytesPerSecond
+                val current = getCurrentSpeedLimit(context)
+                val currentIndex = available.indexOfFirst {
+                    if (current.isUnlimited) it.isUnlimited else it.bytesPerSecond == current.bytesPerSecond
+                }
+
+                val nextIndex =
+                    if (currentIndex == -1 || currentIndex >= available.lastIndex) 0 else currentIndex + 1
+                val nextLimit = available[nextIndex]
+
+                val success = setSpeedLimit(context, nextLimit, onPermissionDenied)
+                if (success) nextLimit else null
             }
-
-            val nextIndex =
-                if (currentIndex == -1 || currentIndex >= available.lastIndex) 0 else currentIndex + 1
-            val nextLimit = available[nextIndex]
-
-            val success = setSpeedLimit(context, nextLimit, onPermissionDenied)
-            return if (success) nextLimit else null
         }
     }
 

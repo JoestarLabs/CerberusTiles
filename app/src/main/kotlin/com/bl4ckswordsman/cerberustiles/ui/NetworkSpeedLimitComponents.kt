@@ -76,7 +76,9 @@ fun NetworkSpeedLimitCard(
         )
         val observer = object : ContentObserver(Handler(Looper.getMainLooper())) {
             override fun onChange(selfChange: Boolean) {
-                latestOnLimitSelected(SettingsUtils.NetworkSpeed.getCurrentSpeedLimit(context))
+                val currentLimit =
+                    SettingsUtils.NetworkSpeed.syncNotificationFromCurrentLimit(context)
+                latestOnLimitSelected(currentLimit)
             }
         }
         context.contentResolver.registerContentObserver(uri, false, observer)
