@@ -4,6 +4,7 @@ import android.content.Context
 import android.os.Build
 import android.util.Log
 import androidx.annotation.Keep
+import java.io.IOException
 import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.TimeoutException
@@ -35,35 +36,49 @@ class SecureSettingsGrantUserService : ISecureSettingsGrantService.Stub {
         }
 
         return try {
-            val process = ProcessBuilder(
-                "pm",
-                "grant",
-                "--user",
-                userId.toString(),
-                packageName,
-                "android.permission.WRITE_SECURE_SETTINGS"
-            ).redirectErrorStream(true).start()
-
-            val finished = awaitProcess(process)
-            if (!finished) {
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                    process.destroyForcibly()
-                } else {
-                    process.destroy()
-                }
-                Log.e(TAG, "Timed out waiting for pm grant")
-                EXIT_TIMEOUT
-            } else {
-                val exitCode = process.exitValue()
-                if (exitCode != 0) {
-                    val output = process.inputStream.bufferedReader().use { it.readText() }
-                    Log.w(TAG, "pm grant exited with $exitCode: $output")
-                }
-                exitCode
-            }
-        } catch (e: Exception) {
-            Log.e(TAG, "Failed to run pm grant", e)
+            runPmGrant(packageName, userId)
+        } catch (e: IOException) {
+            Log.e(TAG, "I/O failure running pm grant", e)
             EXIT_EXCEPTION
+        } catch (e: SecurityException) {
+            Log.e(TAG, "Security failure running pm grant", e)
+            EXIT_EXCEPTION
+        } catch (e: InterruptedException) {
+            Thread.currentThread().interrupt()
+            Log.e(TAG, "Interrupted while running pm grant", e)
+            EXIT_EXCEPTION
+        }
+    }
+
+    private fun runPmGrant(packageName: String, userId: Int): Int {
+        val process = ProcessBuilder(
+            "pm",
+            "grant",
+            "--user",
+            userId.toString(),
+            packageName,
+            "android.permission.WRITE_SECURE_SETTINGS"
+        ).redirectErrorStream(true).start()
+
+        if (!awaitProcess(process)) {
+            destroyProcess(process)
+            Log.e(TAG, "Timed out waiting for pm grant")
+            return EXIT_TIMEOUT
+        }
+
+        val exitCode = process.exitValue()
+        if (exitCode != 0) {
+            val output = process.inputStream.bufferedReader().use { it.readText() }
+            Log.w(TAG, "pm grant exited with $exitCode: $output")
+        }
+        return exitCode
+    }
+
+    private fun destroyProcess(process: Process) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            process.destroyForcibly()
+        } else {
+            process.destroy()
         }
     }
 

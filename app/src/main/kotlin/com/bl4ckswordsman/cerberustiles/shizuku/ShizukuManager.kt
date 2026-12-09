@@ -137,8 +137,6 @@ object ShizukuManager {
             true
         } catch (_: PackageManager.NameNotFoundException) {
             false
-        } catch (_: Exception) {
-            false
         }
     }
 
@@ -253,74 +251,76 @@ object ShizukuManager {
     suspend fun grantWriteSecureSettings(context: Context): GrantResult =
         withContext(Dispatchers.IO) {
             if (secureSettingsChecker(context)) {
-                return@withContext GrantResult.Success
+                GrantResult.Success
+            } else {
+                val failure = failureForStatus(getStatus(context))
+                failure ?: executeGrantViaUserService(context)
             }
+        }
 
-            when (getStatus(context)) {
-                ShizukuStatus.NOT_INSTALLED ->
-                    return@withContext GrantResult.Failure("Shizuku is not installed.")
-                ShizukuStatus.NOT_RUNNING ->
-                    return@withContext GrantResult.Failure("Shizuku service is not running.")
-                ShizukuStatus.UNSUPPORTED_VERSION ->
-                    return@withContext GrantResult.Failure("Shizuku v11 or newer is required.")
-                ShizukuStatus.PERMISSION_REQUIRED ->
-                    return@withContext GrantResult.Failure("Shizuku permission is required.")
-                ShizukuStatus.PERMISSION_DENIED_PERMANENTLY ->
-                    return@withContext GrantResult.Failure("Shizuku permission was denied. Enable it in the Shizuku app.")
-                ShizukuStatus.READY -> Unit
-            }
+    private fun failureForStatus(status: ShizukuStatus): GrantResult.Failure? = when (status) {
+        ShizukuStatus.NOT_INSTALLED ->
+            GrantResult.Failure("Shizuku is not installed.")
+        ShizukuStatus.NOT_RUNNING ->
+            GrantResult.Failure("Shizuku service is not running.")
+        ShizukuStatus.UNSUPPORTED_VERSION ->
+            GrantResult.Failure("Shizuku v11 or newer is required.")
+        ShizukuStatus.PERMISSION_REQUIRED ->
+            GrantResult.Failure("Shizuku permission is required.")
+        ShizukuStatus.PERMISSION_DENIED_PERMANENTLY ->
+            GrantResult.Failure("Shizuku permission was denied. Enable it in the Shizuku app.")
+        ShizukuStatus.READY -> null
+    }
 
-            val serviceDeferred = CompletableDeferred<ISecureSettingsGrantService?>()
-            val connection = object : ServiceConnection {
-                override fun onServiceConnected(name: ComponentName?, binder: IBinder?) {
-                    if (binder != null && binder.pingBinder()) {
-                        serviceDeferred.complete(ISecureSettingsGrantService.Stub.asInterface(binder))
-                    } else {
-                        serviceDeferred.complete(null)
-                    }
-                }
-
-                override fun onServiceDisconnected(name: ComponentName?) {
-                    if (!serviceDeferred.isCompleted) {
-                        serviceDeferred.complete(null)
-                    }
-                }
-            }
-
-            val userServiceArgs = Shizuku.UserServiceArgs(
-                ComponentName(context.packageName, SecureSettingsGrantUserService::class.java.name)
-            )
-                .tag(USER_SERVICE_TAG)
-                .daemon(false)
-                .debuggable(BuildConfig.DEBUG)
-                .processNameSuffix("shizuku_grant")
-                .version(BuildConfig.VERSION_CODE)
-
-            try {
-                backend.bindUserService(userServiceArgs, connection)
-                val service = withTimeoutOrNull(BIND_TIMEOUT_MS) { serviceDeferred.await() }
-                    ?: return@withContext GrantResult.Failure(
-                        "Timed out connecting to Shizuku helper service."
-                    )
-
-                val userId = currentUserIdProvider()
-                val exitCode = service.grantWriteSecureSettings(context.packageName, userId)
-                if (exitCode == 0 && secureSettingsChecker(context)) {
-                    GrantResult.Success
+    private suspend fun executeGrantViaUserService(context: Context): GrantResult {
+        val serviceDeferred = CompletableDeferred<ISecureSettingsGrantService?>()
+        val connection = object : ServiceConnection {
+            override fun onServiceConnected(name: ComponentName?, binder: IBinder?) {
+                if (binder != null && binder.pingBinder()) {
+                    serviceDeferred.complete(ISecureSettingsGrantService.Stub.asInterface(binder))
                 } else {
-                    GrantResult.Failure(
-                        "Failed to grant permission (exit code $exitCode). Try the ADB command instead."
-                    )
+                    serviceDeferred.complete(null)
                 }
-            } catch (e: Exception) {
-                Log.e(TAG, "Error granting WRITE_SECURE_SETTINGS via Shizuku", e)
-                GrantResult.Failure("Shizuku error: ${e.message ?: "Unknown error"}")
-            } finally {
-                try {
-                    backend.unbindUserService(userServiceArgs, connection, true)
-                } catch (e: Exception) {
-                    Log.w(TAG, "Failed to unbind Shizuku UserService", e)
+            }
+
+            override fun onServiceDisconnected(name: ComponentName?) {
+                if (!serviceDeferred.isCompleted) {
+                    serviceDeferred.complete(null)
                 }
             }
         }
+
+        val userServiceArgs = Shizuku.UserServiceArgs(
+            ComponentName(context.packageName, SecureSettingsGrantUserService::class.java.name)
+        )
+            .tag(USER_SERVICE_TAG)
+            .daemon(false)
+            .debuggable(BuildConfig.DEBUG)
+            .processNameSuffix("shizuku_grant")
+            .version(BuildConfig.VERSION_CODE)
+
+        return try {
+            backend.bindUserService(userServiceArgs, connection)
+            val service = withTimeoutOrNull(BIND_TIMEOUT_MS) { serviceDeferred.await() }
+                ?: return GrantResult.Failure("Timed out connecting to Shizuku helper service.")
+
+            val exitCode = service.grantWriteSecureSettings(context.packageName, currentUserIdProvider())
+            if (exitCode == 0 && secureSettingsChecker(context)) {
+                GrantResult.Success
+            } else {
+                GrantResult.Failure(
+                    "Failed to grant permission (exit code $exitCode). Try the ADB command instead."
+                )
+            }
+        } catch (e: Exception) {
+            Log.e(TAG, "Error granting WRITE_SECURE_SETTINGS via Shizuku", e)
+            GrantResult.Failure("Shizuku error: ${e.message ?: "Unknown error"}")
+        } finally {
+            try {
+                backend.unbindUserService(userServiceArgs, connection, true)
+            } catch (e: Exception) {
+                Log.w(TAG, "Failed to unbind Shizuku UserService", e)
+            }
+        }
+    }
 }
