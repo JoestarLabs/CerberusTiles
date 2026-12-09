@@ -35,11 +35,6 @@ object Ringer {
      * @param newMode The desired [RingerMode] to set
      */
     fun setRingerMode(params: SettingsUtils.SettingsToggleParams, newMode: RingerMode) {
-        if (!SettingsUtils.canWriteSettings(params.context)) {
-            SettingsUtils.openPermissionSettings(params.context)
-            return
-        }
-
         val currentMode = getCurrentRingerMode(params.context)
         if (currentMode == newMode) return
 

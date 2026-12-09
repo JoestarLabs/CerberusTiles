@@ -53,7 +53,7 @@ class NetworkRateLimitTileService : TileService() {
         if (!SettingsUtils.NetworkSpeed.canWriteSecureSettings(this)) {
             Toast.makeText(
                 this,
-                "Permission required: Grant WRITE_SECURE_SETTINGS via ADB",
+                "Permission required: Grant WRITE_SECURE_SETTINGS via Shizuku or ADB",
                 Toast.LENGTH_LONG
             ).show()
             return

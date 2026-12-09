@@ -80,6 +80,19 @@ fun PermissionsScreen(paddingValues: PaddingValues) {
             PermissionsData.permissions.associate { it.title to it.isGranted(context) }
         )
     }
+    var showSecureSettingsDialog by remember { mutableStateOf(false) }
+
+    if (showSecureSettingsDialog) {
+        AdbPermissionDialog(
+            context = context,
+            onDismiss = { showSecureSettingsDialog = false },
+            onPermissionGranted = {
+                permissionStatuses = PermissionsData.permissions.associate {
+                    it.title to it.isGranted(context)
+                }
+            }
+        )
+    }
 
     val lifecycleOwner = LocalLifecycleOwner.current
     DisposableEffect(lifecycleOwner) {
@@ -129,7 +142,12 @@ fun PermissionsScreen(paddingValues: PaddingValues) {
 
         PermissionsData.permissions.forEach { item ->
             val isGranted = permissionStatuses[item.title] ?: false
-            PermissionCard(item = item, isGranted = isGranted)
+            val onGrant = item.onGrantClick ?: if (item.title == "Write Secure Settings") {
+                { showSecureSettingsDialog = true }
+            } else {
+                null
+            }
+            PermissionCard(item = item, isGranted = isGranted, onGrantClick = onGrant)
         }
 
         PermissionsSectionHeader("Frequently Asked Questions")
@@ -143,7 +161,11 @@ fun PermissionsScreen(paddingValues: PaddingValues) {
 }
 
 @Composable
-private fun PermissionCard(item: PermissionItem, isGranted: Boolean) {
+private fun PermissionCard(
+    item: PermissionItem,
+    isGranted: Boolean,
+    onGrantClick: ((android.content.Context) -> Unit)? = item.onGrantClick
+) {
     val context = LocalContext.current
 
     Card(
@@ -202,10 +224,10 @@ private fun PermissionCard(item: PermissionItem, isGranted: Boolean) {
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
 
-            if (!isGranted && item.onGrantClick != null) {
+            if (!isGranted && onGrantClick != null) {
                 Spacer(modifier = Modifier.height(4.dp))
                 Button(
-                    onClick = { item.onGrantClick.invoke(context) },
+                    onClick = { onGrantClick.invoke(context) },
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Text("Grant Permission")

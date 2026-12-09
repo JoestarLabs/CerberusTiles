@@ -59,15 +59,8 @@ class ToggleAdaptiveBrightnessActivity : BaseToggleActivity() {
  * It uses BaseToggleActivity as a base class.
  */
 class ToggleVibrationModeActivity : BaseToggleActivity() {
-    /** Checks if the app has the necessary permissions. */
-    override fun hasRequiredPermissions(): Boolean {
-        return SettingsUtils.canWriteSettings(this)
-    }
-
-    /** Opens system write-settings permission screen when permission is missing. */
-    override fun onPermissionsMissing() {
-        SettingsUtils.openPermissionSettings(this)
-    }
+    /** AudioManager ringer mode toggling does not require WRITE_SETTINGS. */
+    override fun hasRequiredPermissions(): Boolean = true
 
     /** Toggles the vibration mode setting. */
     override fun performAction() {

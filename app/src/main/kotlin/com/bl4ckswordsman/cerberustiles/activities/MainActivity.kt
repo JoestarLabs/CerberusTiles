@@ -77,7 +77,8 @@ class MainActivity : ComponentActivity() {
                 if (viewModel.showAdbDialog.value) {
                     AdbPermissionDialog(
                         context = this@MainActivity,
-                        onDismiss = { viewModel.showAdbDialog.value = false }
+                        onDismiss = { viewModel.showAdbDialog.value = false },
+                        onPermissionGranted = { viewModel.refreshAll(this@MainActivity) }
                     )
                 }
 

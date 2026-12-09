@@ -19,3 +19,16 @@
 # If you keep the line number information, uncomment this to
 # hide the original source file name.
 #-renamesourcefileattribute SourceFile
+
+# Shizuku UserService (instantiated via reflection by Shizuku server)
+-keep class com.bl4ckswordsman.cerberustiles.shizuku.SecureSettingsGrantUserService {
+    public <init>(...);
+}
+-keep interface com.bl4ckswordsman.cerberustiles.shizuku.ISecureSettingsGrantService { *; }
+-keep class com.bl4ckswordsman.cerberustiles.shizuku.ISecureSettingsGrantService$* { *; }
+
+# Preserve Shizuku AIDL interface descriptors against R8 obfuscation
+-keepnames interface moe.shizuku.server.**
+-keepnames interface rikka.shizuku.**
+-keep class rikka.shizuku.** { *; }
+-keep class moe.shizuku.** { *; }

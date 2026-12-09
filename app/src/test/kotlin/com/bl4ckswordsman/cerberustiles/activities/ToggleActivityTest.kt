@@ -64,29 +64,11 @@ class ToggleActivityTest {
     }
 
     @Test
-    fun `ToggleVibrationModeActivity hasRequiredPermissions returns true when canWriteSettings is true`() {
-        val activity = spyk(ToggleVibrationModeActivity())
-        every { SettingsUtils.canWriteSettings(activity) } returns true
-
-        assertTrue(activity.hasRequiredPermissions())
-    }
-
-    @Test
-    fun `ToggleVibrationModeActivity hasRequiredPermissions returns false when canWriteSettings is false`() {
+    fun `ToggleVibrationModeActivity hasRequiredPermissions returns true even when canWriteSettings is false`() {
         val activity = spyk(ToggleVibrationModeActivity())
         every { SettingsUtils.canWriteSettings(activity) } returns false
 
-        assertFalse(activity.hasRequiredPermissions())
-    }
-
-    @Test
-    fun `ToggleVibrationModeActivity onPermissionsMissing opens permission settings`() {
-        val activity = spyk(ToggleVibrationModeActivity())
-        every { SettingsUtils.openPermissionSettings(activity) } returns Unit
-
-        activity.onPermissionsMissing()
-
-        verify { SettingsUtils.openPermissionSettings(activity) }
+        assertTrue(activity.hasRequiredPermissions())
     }
 
     @Test

@@ -92,20 +92,24 @@ class RingerTest {
     }
 
     @Test
-    fun `setRingerMode opens permission settings and aborts when canWriteSettings is false`() {
+    fun `setRingerMode succeeds without opening permission settings when canWriteSettings is false`() {
         every { SettingsUtils.canWriteSettings(context) } returns false
+        every { audioManager.ringerMode } returnsMany listOf(
+            AudioManager.RINGER_MODE_NORMAL,
+            AudioManager.RINGER_MODE_VIBRATE
+        )
 
-        var callbackCalled = false
+        var callbackValue: Boolean? = null
         val params = SettingsUtils.SettingsToggleParams(
             context = context,
-            onSettingChanged = { callbackCalled = true }
+            onSettingChanged = { callbackValue = it }
         )
 
         Ringer.setRingerMode(params, RingerMode.VIBRATE)
 
-        verify { SettingsUtils.openPermissionSettings(context) }
-        assertFalse("Expected callback not to be called", callbackCalled)
-        verify(exactly = 0) { audioManager.ringerMode = any() }
+        verify(exactly = 0) { SettingsUtils.openPermissionSettings(any()) }
+        verify { audioManager.ringerMode = AudioManager.RINGER_MODE_VIBRATE }
+        assertEquals(true, callbackValue)
     }
 
     @Test
