@@ -50,7 +50,6 @@ import com.bl4ckswordsman.cerberustiles.SettingsUtils
 import com.bl4ckswordsman.cerberustiles.data.FaqItem
 import com.bl4ckswordsman.cerberustiles.data.PermissionItem
 import com.bl4ckswordsman.cerberustiles.data.PermissionsData
-import com.bl4ckswordsman.cerberustiles.util.NetworkSpeedLimitNotificationManager
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -105,8 +104,7 @@ fun PermissionsScreen(paddingValues: PaddingValues) {
                         it.title to it.isGranted(context)
                     }
                     if (SettingsUtils.NetworkSpeed.isSupported()) {
-                        val currentLimit = SettingsUtils.NetworkSpeed.getCurrentSpeedLimit(context)
-                        NetworkSpeedLimitNotificationManager.syncNotification(context, currentLimit)
+                        SettingsUtils.NetworkSpeed.syncNotificationFromCurrentLimit(context)
                     }
                     withContext(Dispatchers.Main) {
                         permissionStatuses = updated

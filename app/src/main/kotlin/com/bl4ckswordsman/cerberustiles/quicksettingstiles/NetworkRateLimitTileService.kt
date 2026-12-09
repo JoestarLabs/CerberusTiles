@@ -2,7 +2,11 @@ package com.bl4ckswordsman.cerberustiles.quicksettingstiles
 
 import android.content.ComponentName
 import android.content.Context
+import android.database.ContentObserver
 import android.graphics.drawable.Icon
+import android.os.Handler
+import android.os.Looper
+import android.provider.Settings
 import android.service.quicksettings.Tile
 import android.service.quicksettings.TileService
 import android.widget.Toast
@@ -16,8 +20,20 @@ import com.bl4ckswordsman.cerberustiles.util.NetworkSpeedLimitNotificationManage
  */
 class NetworkRateLimitTileService : TileService() {
 
+    private var speedLimitObserver: ContentObserver? = null
+
     override fun onStartListening() {
         super.onStartListening()
+        updateTileFromCurrentLimit()
+        registerSpeedLimitObserver()
+    }
+
+    override fun onStopListening() {
+        super.onStopListening()
+        unregisterSpeedLimitObserver()
+    }
+
+    private fun updateTileFromCurrentLimit() {
         val tile = qsTile ?: return
 
         if (!SettingsUtils.NetworkSpeed.isSupported()) {
@@ -39,6 +55,34 @@ class NetworkRateLimitTileService : TileService() {
         }
         tile.icon = Icon.createWithResource(this, R.drawable.rounded_network_check_24)
         tile.updateTile()
+    }
+
+    private fun registerSpeedLimitObserver() {
+        if (!SettingsUtils.NetworkSpeed.isSupported() || speedLimitObserver != null) return
+        val uri = Settings.Global.getUriFor(
+            SettingsUtils.NetworkSpeed.INGRESS_RATE_LIMIT_BYTES_PER_SECOND
+        ) ?: return
+        val observer = object : ContentObserver(Handler(Looper.getMainLooper())) {
+            override fun onChange(selfChange: Boolean) {
+                updateTileFromCurrentLimit()
+            }
+        }
+        try {
+            contentResolver.registerContentObserver(uri, false, observer)
+            speedLimitObserver = observer
+        } catch (_: Exception) {
+            // Ignore in environments where contentResolver is unavailable
+        }
+    }
+
+    private fun unregisterSpeedLimitObserver() {
+        val observer = speedLimitObserver ?: return
+        speedLimitObserver = null
+        try {
+            contentResolver.unregisterContentObserver(observer)
+        } catch (_: Exception) {
+            // Ignore if already unregistered
+        }
     }
 
     override fun onClick() {

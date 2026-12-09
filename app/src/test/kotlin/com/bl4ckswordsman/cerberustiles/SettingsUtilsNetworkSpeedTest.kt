@@ -212,4 +212,20 @@ class SettingsUtilsNetworkSpeedTest {
         assertNotNull(next)
         assertEquals(NetworkSpeedLimit.NO_LIMIT, next)
     }
+
+    @Test
+    fun `syncNotificationFromCurrentLimit reads current limit and syncs notification`() {
+        every {
+            Settings.Global.getLong(
+                contentResolver,
+                SettingsUtils.NetworkSpeed.INGRESS_RATE_LIMIT_BYTES_PER_SECOND,
+                -1L
+            )
+        } returns 125_000L
+
+        val result = SettingsUtils.NetworkSpeed.syncNotificationFromCurrentLimit(context)
+
+        assertEquals(NetworkSpeedLimit.LIMIT_1M, result)
+        verify { NetworkSpeedLimitNotificationManager.syncNotification(context, NetworkSpeedLimit.LIMIT_1M) }
+    }
 }
