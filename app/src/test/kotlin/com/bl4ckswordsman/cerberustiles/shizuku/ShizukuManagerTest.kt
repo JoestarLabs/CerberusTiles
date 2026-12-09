@@ -41,11 +41,13 @@ class ShizukuManagerTest {
 
         ShizukuManager.backend = backend
         ShizukuManager.secureSettingsChecker = { false }
+        ShizukuManager.currentUserIdProvider = { 0 }
     }
 
     @After
     fun tearDown() {
         ShizukuManager.backend = DefaultShizukuBackend
+        ShizukuManager.currentUserIdProvider = { android.os.Process.myUid() / 100_000 }
         unmockkAll()
     }
 
@@ -126,19 +128,22 @@ class ShizukuManagerTest {
     }
 
     @Test
-    fun `grantWriteSecureSettings binds service, grants permission, and unbinds on success`() =
+    fun `grantWriteSecureSettings binds service, forwards userId, grants permission, and unbinds on success`() =
         runTest {
             every { backend.pingBinder() } returns true
             every { backend.isPreV11() } returns false
             every { backend.checkSelfPermission() } returns PackageManager.PERMISSION_GRANTED
 
             var granted = false
+            var capturedUserId = -1
             ShizukuManager.secureSettingsChecker = { granted }
+            ShizukuManager.currentUserIdProvider = { 10 }
 
             val fakeService = object : ISecureSettingsGrantService.Stub() {
                 override fun destroy() {}
-                override fun grantWriteSecureSettings(packageName: String): Int {
+                override fun grantWriteSecureSettings(packageName: String, userId: Int): Int {
                     assertEquals("com.bl4ckswordsman.cerberustiles", packageName)
+                    capturedUserId = userId
                     granted = true
                     return 0
                 }
@@ -156,6 +161,7 @@ class ShizukuManagerTest {
             val result = ShizukuManager.grantWriteSecureSettings(context)
 
             assertEquals(GrantResult.Success, result)
+            assertEquals(10, capturedUserId)
             verify(exactly = 1) { backend.unbindUserService(any(), any(), true) }
         }
 
@@ -168,7 +174,7 @@ class ShizukuManagerTest {
 
             val fakeService = object : ISecureSettingsGrantService.Stub() {
                 override fun destroy() {}
-                override fun grantWriteSecureSettings(packageName: String): Int = 1
+                override fun grantWriteSecureSettings(packageName: String, userId: Int): Int = 1
             }
             val fakeBinder = mockk<Binder>(relaxed = true) {
                 every { pingBinder() } returns true
@@ -185,6 +191,13 @@ class ShizukuManagerTest {
             assertTrue(result is GrantResult.Failure)
             verify(exactly = 1) { backend.unbindUserService(any(), any(), true) }
         }
+
+    @Test
+    fun `SecureSettingsGrantUserService rejects negative userId`() {
+        val service = SecureSettingsGrantUserService()
+        val exitCode = service.grantWriteSecureSettings("com.bl4ckswordsman.cerberustiles", -1)
+        assertEquals(SecureSettingsGrantUserService.EXIT_INVALID_USER, exitCode)
+    }
 
     @Test
     fun `isValidPackageName accepts valid Android package names and rejects shell metacharacters`() {
