@@ -1,0 +1,54 @@
+# Detekt configuration tuned for Android, Jetpack Compose, and JUnit tests.
+# Used by Codacy Static Code Analysis.
+
+complexity:
+  LongMethod:
+    active: true
+    threshold: 60
+    ignoreAnnotated:
+      - "Composable"
+  LongParameterList:
+    active: true
+    functionThreshold: 6
+    constructorThreshold: 7
+    ignoreDefaultParameters: true
+    ignoreDataClasses: true
+    ignoreAnnotated:
+      - "Composable"
+  TooManyFunctions:
+    active: true
+    excludes:
+      - "**/test/**"
+      - "**/androidTest/**"
+    thresholdInFiles: 15
+    thresholdInClasses: 15
+    thresholdInInterfaces: 15
+    thresholdInObjects: 15
+    thresholdInEnums: 15
+  StringLiteralDuplication:
+    active: true
+    excludes:
+      - "**/test/**"
+      - "**/androidTest/**"
+  LabeledExpression:
+    active: false
+
+naming:
+  FunctionNaming:
+    active: true
+    ignoreAnnotated:
+      - "Composable"
+
+style:
+  MagicNumber:
+    active: true
+    excludes:
+      - "**/test/**"
+      - "**/androidTest/**"
+    ignoreAnnotated:
+      - "Composable"
+      - "Preview"
+  UnusedPrivateMember:
+    active: true
+    ignoreAnnotated:
+      - "Preview"
