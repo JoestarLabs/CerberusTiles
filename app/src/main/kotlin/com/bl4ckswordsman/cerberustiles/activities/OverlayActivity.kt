@@ -58,7 +58,8 @@ class OverlayActivity : ComponentActivity() {
             if (viewModel.showAdbDialog.value) {
                 AdbPermissionDialog(
                     context = this,
-                    onDismiss = { viewModel.showAdbDialog.value = false }
+                    onDismiss = { viewModel.showAdbDialog.value = false },
+                    onPermissionGranted = { viewModel.refreshAll(this) }
                 )
             }
 

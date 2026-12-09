@@ -34,8 +34,8 @@ object PermissionsData {
     val permissions: List<PermissionItem> = listOf(
         PermissionItem(
             title = "Write System Settings",
-            feature = "Adaptive Brightness, Ringer Mode",
-            why = "Toggles device brightness mode and ringer/vibration states.",
+            feature = "Adaptive Brightness",
+            why = "Toggles adaptive brightness mode and adjusts screen brightness presets.",
             howToGrant = "Standard system settings screen",
             isGranted = { SettingsUtils.canWriteSettings(it) },
             onGrantClick = { SettingsUtils.openPermissionSettings(it) }
@@ -52,7 +52,7 @@ object PermissionsData {
             title = "Write Secure Settings",
             feature = "Limit Charge to 80%, Network Speed Limit",
             why = "Modifies secure system settings (charge_optimization_mode on Pixel devices, ingress_rate_limit_bytes_per_second for download rate limiting).",
-            howToGrant = "One-time ADB command",
+            howToGrant = "Shizuku (on-device) or one-time ADB command",
             isGranted = { SettingsUtils.NetworkSpeed.canWriteSecureSettings(it) },
             onGrantClick = null
         ),
@@ -84,7 +84,9 @@ object PermissionsData {
         ),
         FaqItem(
             question = "How do I grant the Write Secure Settings permission?",
-            answer = "The 80% charging limit and network speed limit modify secure/global system settings, which requires granting permission once via ADB:\n" +
+            answer = "The 80% charging limit and network speed limit modify secure/global system settings. You can grant this permission in two ways:\n" +
+                    "- **Shizuku (recommended, no PC required):** Start Shizuku via Wireless Debugging on Android 11+, then tap **Grant via Shizuku** in the permission dialog.\n" +
+                    "- **ADB (PC):** Run this one-time command:\n" +
                     "```bash\n" +
                     "adb shell pm grant com.bl4ckswordsman.cerberustiles android.permission.WRITE_SECURE_SETTINGS\n" +
                     "```"

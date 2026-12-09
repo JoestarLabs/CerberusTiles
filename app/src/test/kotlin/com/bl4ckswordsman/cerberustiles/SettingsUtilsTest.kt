@@ -347,20 +347,22 @@ class SettingsUtilsTest {
     }
 
     @Test
-    fun `toggleVibrationMode opens permission settings and returns false when canWrite is false`() {
+    fun `toggleVibrationMode toggles successfully even when canWrite is false`() {
         every { Settings.System.canWrite(context) } returns false
+        every { audioManager.ringerMode } returns AudioManager.RINGER_MODE_NORMAL
 
-        var callbackCalled = false
+        var callbackValue: Boolean? = null
         val params = SettingsUtils.SettingsToggleParams(
             context = context,
-            onSettingChanged = { callbackCalled = true }
+            onSettingChanged = { callbackValue = it }
         )
 
         val result = SettingsUtils.Vibration.toggleVibrationMode(params)
 
-        assertFalse("Expected toggleVibrationMode to return false", result)
-        assertFalse("Expected callback not to be called", callbackCalled)
-        verify { context.startActivity(any()) }
+        assertTrue("Expected toggleVibrationMode to return true", result)
+        assertEquals(true, callbackValue)
+        verify { audioManager.ringerMode = AudioManager.RINGER_MODE_VIBRATE }
+        verify(exactly = 0) { context.startActivity(any()) }
     }
 
     @Test

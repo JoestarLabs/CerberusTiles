@@ -57,9 +57,9 @@ Cerberus Tiles operates with **zero internet access**, **zero analytics**, and *
 
 | Permission | Feature | Why It Is Needed | How It Is Granted |
 | :--- | :--- | :--- | :--- |
-| **Write System Settings** | Adaptive Brightness, Ringer Mode | Toggles device brightness mode and ringer/vibration states. | Standard system settings screen |
+| **Write System Settings** | Adaptive Brightness | Toggles adaptive brightness mode and adjusts screen brightness presets. | Standard system settings screen |
 | **Notification Policy (DND)** | Vibration Ringer Mode | Prevents system crashes when switching ringer mode while Do Not Disturb is active. | Standard system settings screen |
-| **Write Secure Settings** | Limit Charge to 80%, Network Speed Limit | Modifies secure system settings (charge_optimization_mode on Pixel devices, ingress_rate_limit_bytes_per_second for download rate limiting). | One-time ADB command |
+| **Write Secure Settings** | Limit Charge to 80%, Network Speed Limit | Modifies secure system settings (charge_optimization_mode on Pixel devices, ingress_rate_limit_bytes_per_second for download rate limiting). | Shizuku (on-device) or one-time ADB command |
 | **Accessibility Service** | Smart Pixels | Draws a hardware-accelerated true-black pixel grid over the display without blocking touch interaction. | Accessibility Settings |
 
 ### Frequently Asked Questions
@@ -86,7 +86,9 @@ Cerberus Tiles operates with **zero internet access**, **zero analytics**, and *
 <details>
   <summary><strong>How do I grant the Write Secure Settings permission?</strong></summary>
 
-  The 80% charging limit and network speed limit modify secure/global system settings, which requires granting permission once via ADB:
+  The 80% charging limit and network speed limit modify secure/global system settings. You can grant this permission in two ways:
+  - **Shizuku (recommended, no PC required):** Start Shizuku via Wireless Debugging on Android 11+, then tap **Grant via Shizuku** in the permission dialog.
+  - **ADB (PC):** Run this one-time command:
   ```bash
   adb shell pm grant com.bl4ckswordsman.cerberustiles android.permission.WRITE_SECURE_SETTINGS
   ```

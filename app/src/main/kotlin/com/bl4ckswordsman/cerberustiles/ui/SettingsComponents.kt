@@ -282,15 +282,9 @@ private class RingerModeHandler(
 ) {
     /**
      * Handles the user selecting a new ringer mode.
-     * If the app has write-settings permission the mode change is triggered;
-     * otherwise the user is redirected to the permission settings screen.
      */
     fun handleModeSelection() {
-        if (params.canWriteState) {
-            handleModeChangeWithPermission()
-        } else {
-            params.openPermissionSettings()
-        }
+        handleModeChangeWithPermission()
     }
 
     /**
