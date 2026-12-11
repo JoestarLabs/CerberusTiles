@@ -1,5 +1,24 @@
 # Changelog
 
+## [0.5.5](https://github.com/JoestarLabs/CerberusTiles/compare/v0.5.4...v0.5.5) (2026-12-11)
+
+
+### Features
+
+* **network:** add persistent notification manager and receivers for download limit ([5123612](https://github.com/JoestarLabs/CerberusTiles/commit/5123612e8a6d1aeaecce759d515793ade4916196)), closes [#298](https://github.com/JoestarLabs/CerberusTiles/issues/298)
+* **network:** sync download limit notification across settings, tile, and UI ([1e7fec6](https://github.com/JoestarLabs/CerberusTiles/commit/1e7fec6b4c34b6fe9e07b1bd015c4e60dba10e44)), closes [#298](https://github.com/JoestarLabs/CerberusTiles/issues/298)
+* **permissions:** drop WRITE_SETTINGS for ringer mode and add Shizuku support ([c64a647](https://github.com/JoestarLabs/CerberusTiles/commit/c64a647fc40d6eb11132ac270d825c815827c814))
+
+
+### Bug Fixes
+
+* **charging:** isolate secure key reads and persist state for write-only keys ([5ca18f8](https://github.com/JoestarLabs/CerberusTiles/commit/5ca18f8cfd66b440af10b799cb86f38913ddbe83))
+* **network:** address PR [#300](https://github.com/JoestarLabs/CerberusTiles/issues/300) review and Codacy feedback ([9732237](https://github.com/JoestarLabs/CerberusTiles/commit/9732237c98894764bc2bb0444e13c74ce161bacf))
+* **network:** address PR [#300](https://github.com/JoestarLabs/CerberusTiles/issues/300) review findings ([4fc95c9](https://github.com/JoestarLabs/CerberusTiles/commit/4fc95c93f9af75de8a8cf9327c80fe56fe098e18))
+* **network:** serialize notification syncs and observe tile changes ([5493264](https://github.com/JoestarLabs/CerberusTiles/commit/54932641feb1534994ef5b6333a0e896a0d6fd7d))
+* **shizuku:** pass requesting userId via --user to pm grant ([0297553](https://github.com/JoestarLabs/CerberusTiles/commit/02975536f8d05a947c5f6d690080db444155c832))
+* **theme:** add values-night theme styles so activities follow system dark mode ([e3868cc](https://github.com/JoestarLabs/CerberusTiles/commit/e3868cc5bbc1ebcd66e2bdceee1df76f3dc75d0f))
+
 ## [0.5.4](https://github.com/JoestarLabs/CerberusTiles/compare/v0.5.3...v0.5.4) (2026-11-24)
 
 
