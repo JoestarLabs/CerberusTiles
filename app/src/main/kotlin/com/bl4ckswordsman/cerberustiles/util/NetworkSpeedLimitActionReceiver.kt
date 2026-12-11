@@ -17,7 +17,7 @@ class NetworkSpeedLimitActionReceiver : BroadcastReceiver() {
         val onPermissionDenied = {
             Toast.makeText(
                 context,
-                "Permission required: Grant WRITE_SECURE_SETTINGS via ADB",
+                "Permission required: Grant WRITE_SECURE_SETTINGS via Shizuku or ADB",
                 Toast.LENGTH_LONG
             ).show()
         }
