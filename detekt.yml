@@ -36,6 +36,9 @@ complexity:
 naming:
   FunctionNaming:
     active: true
+    excludes:
+      - "**/test/**"
+      - "**/androidTest/**"
     ignoreAnnotated:
       - "Composable"
 
