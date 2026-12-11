@@ -98,6 +98,13 @@ object NetworkSpeedLimitNotificationManager {
             context.getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager
                 ?: return
 
+        notificationManager.notify(NOTIFICATION_ID, buildNotification(context, limit))
+    }
+
+    private fun buildNotification(
+        context: Context,
+        limit: NetworkSpeedLimit
+    ): android.app.Notification {
         val contentIntent = Intent(context, MainActivity::class.java).apply {
             flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
         }
@@ -108,25 +115,12 @@ object NetworkSpeedLimitNotificationManager {
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
 
-        val disablePendingIntent = PendingIntent.getBroadcast(
-            context,
-            REQUEST_CODE_DISABLE,
-            Intent(context, NetworkSpeedLimitActionReceiver::class.java).apply {
-                action = ACTION_DISABLE_SPEED_LIMIT
-            },
-            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-        )
+        val disablePendingIntent =
+            createActionPendingIntent(context, REQUEST_CODE_DISABLE, ACTION_DISABLE_SPEED_LIMIT)
+        val cyclePendingIntent =
+            createActionPendingIntent(context, REQUEST_CODE_CYCLE, ACTION_CYCLE_SPEED_LIMIT)
 
-        val cyclePendingIntent = PendingIntent.getBroadcast(
-            context,
-            REQUEST_CODE_CYCLE,
-            Intent(context, NetworkSpeedLimitActionReceiver::class.java).apply {
-                action = ACTION_CYCLE_SPEED_LIMIT
-            },
-            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-        )
-
-        val notification = NotificationCompat.Builder(context, CHANNEL_ID)
+        return NotificationCompat.Builder(context, CHANNEL_ID)
             .setSmallIcon(R.drawable.rounded_network_check_24)
             .setContentTitle(context.getString(R.string.network_speed_limit_notification_title))
             .setContentText(
@@ -151,8 +145,22 @@ object NetworkSpeedLimitNotificationManager {
                 cyclePendingIntent
             )
             .build()
+    }
 
-        notificationManager.notify(NOTIFICATION_ID, notification)
+    private fun createActionPendingIntent(
+        context: Context,
+        requestCode: Int,
+        actionName: String
+    ): PendingIntent {
+        val intent = Intent(context, NetworkSpeedLimitActionReceiver::class.java).apply {
+            action = actionName
+        }
+        return PendingIntent.getBroadcast(
+            context,
+            requestCode,
+            intent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
     }
 
     /**

@@ -24,8 +24,8 @@ class NetworkRateLimitTileService : TileService() {
 
     override fun onStartListening() {
         super.onStartListening()
-        updateTileFromCurrentLimit()
         registerSpeedLimitObserver()
+        updateTileFromCurrentLimit()
     }
 
     override fun onStopListening() {
