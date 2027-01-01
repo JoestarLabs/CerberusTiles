@@ -111,7 +111,8 @@ Download from [GitHub Releases](https://github.com/JoestarLabs/CerberusTiles/rel
 </p>
 
 <p>
-  <a href="https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/JoestarLabs/CerberusTiles/releases"><img src="assets/badge_obtainium.png" height="55" alt="Get it on Obtainium" /></a><a href="https://apt.izzysoft.de/packages/com.bl4ckswordsman.cerberustiles"><img src="assets/IzzyOnDroidButtonGreyBorder_nofont.png" height="55" alt="IzzyOnDroid button" /></a>
+  <a href="https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/JoestarLabs/CerberusTiles/releases"><img src="assets/badge_obtainium.png" height="55" alt="Get it on Obtainium" /></a>
+  <a href="https://apt.izzysoft.de/packages/com.bl4ckswordsman.cerberustiles"><img src="assets/IzzyOnDroidButtonGreyBorder_nofont.png" height="55" alt="IzzyOnDroid button" /></a>
 </p>
 
 <details>
