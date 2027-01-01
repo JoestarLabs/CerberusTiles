@@ -108,12 +108,23 @@ jobs:
         run: |
           CURRENT_BODY=$(gh release view "$TAG" --json body --jq .body)
           APK_NAME="${APP_NAME}-release-${TAG}.apk"
+          BADGE_URL="https://img.shields.io/badge/Build%20Provenance-Attested-brightgreen?logo=github"
           NEW_BODY="$CURRENT_BODY"
           if [ -n "$VT_LINK" ]; then
             VT_URL=$(echo "$VT_LINK" | cut -d'=' -f2-)
-            NEW_BODY=$(printf "%s\n\n## Security Scan\n* [VirusTotal Analysis](%s) for \`%s\`\n" "$NEW_BODY" "$VT_URL" "$APK_NAME")
+            VT_SECTION=$(printf '## Security Scan\n* [VirusTotal Analysis](%s) for `%s`' "$VT_URL" "$APK_NAME")
+            if [ -n "$NEW_BODY" ]; then
+              NEW_BODY=$(printf '%s\n\n%s' "$NEW_BODY" "$VT_SECTION")
+            else
+              NEW_BODY="$VT_SECTION"
+            fi
           fi
           if [ -n "$ATTESTATION_URL" ]; then
-            NEW_BODY=$(printf "%s\n\n## Verification\n[![Build Provenance](https://img.shields.io/badge/Build%20Provenance-Attested-brightgreen?logo=github)](%s)\n* [GitHub Build Provenance Attestation](%s) for \`%s\`\n" "$NEW_BODY" "$ATTESTATION_URL" "$ATTESTATION_URL" "$APK_NAME")
+            VERIFICATION_SECTION=$(printf '## Verification\n[![Build Provenance](%s)](%s)\n* [GitHub Build Provenance Attestation](%s) for `%s`' "$BADGE_URL" "$ATTESTATION_URL" "$ATTESTATION_URL" "$APK_NAME")
+            if [ -n "$NEW_BODY" ]; then
+              NEW_BODY=$(printf '%s\n\n%s' "$NEW_BODY" "$VERIFICATION_SECTION")
+            else
+              NEW_BODY="$VERIFICATION_SECTION"
+            fi
           fi
           gh release edit "$TAG" --title "$TAG" --notes "$NEW_BODY"
