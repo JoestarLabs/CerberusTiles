@@ -104,16 +104,28 @@ Cerberus Tiles operates with **zero internet access**, **zero analytics**, and *
 
 ## Download
 
-Download a GitHub Actions build (scanned by 🛡VirusTotal) here:
+Download from [GitHub Releases](https://github.com/JoestarLabs/CerberusTiles/releases/latest) or install via **Obtainium** or **IzzyOnDroid** — all channels serve the exact same signed APK (scanned by VirusTotal, attested with GitHub Build Provenance, and verified with Reproducible Builds):
+
 <p>
   <a href="https://github.com/JoestarLabs/CerberusTiles/releases/latest"><img src="https://img.shields.io/github/v/release/JoestarLabs/CerberusTiles" alt="GitHub release (latest by date)"></a>
 </p>
 
-Or install via Obtainium or IzzyOnDroid (F-Droid):
 <p>
-  <a href="https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/JoestarLabs/CerberusTiles/releases"><img src="assets/badge_obtainium.png" height="55" alt="Get it on Obtainium" /></a>
-  <a href="https://apt.izzysoft.de/packages/com.bl4ckswordsman.cerberustiles"><img src="assets/IzzyOnDroidButtonGreyBorder_nofont.png" height="55" alt="IzzyOnDroid button" /></a>
+  <a href="https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/JoestarLabs/CerberusTiles/releases"><img src="assets/badge_obtainium.png" height="55" alt="Get it on Obtainium" /></a><a href="https://apt.izzysoft.de/packages/com.bl4ckswordsman.cerberustiles"><img src="assets/IzzyOnDroidButtonGreyBorder_nofont.png" height="55" alt="IzzyOnDroid button" /></a>
 </p>
+
+<details>
+<summary>Verify APK signature &amp; provenance</summary>
+
+- **Package ID:** `com.bl4ckswordsman.cerberustiles`
+- **Signing Certificate (SHA-256):** `D4:14:23:D8:61:4D:7B:B1:AF:B8:AC:13:FB:B9:AF:BD:42:FA:91:EB:36:3B:B5:4F:CC:12:DC:7C:C1:13:A8:A3` *(identical across GitHub Releases, Obtainium, and IzzyOnDroid via Reproducible Builds)*
+- **Build Provenance:** [GitHub Attestations](https://github.com/JoestarLabs/CerberusTiles/attestations)
+
+```bash
+gh attestation verify cerberus_tiles-release-*.apk --repo JoestarLabs/CerberusTiles
+```
+
+</details>
 
 ### Kudos to
 
